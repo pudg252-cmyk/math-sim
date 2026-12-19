@@ -3,142 +3,132 @@ html
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Симулятор тактики и расчётов</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dota 2 Lite</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body { background: #090c10; color: #e2e8f0; font-family: system-ui, sans-serif; overflow: hidden; width: 100vw; height: 100vh; }
-  canvas { display: block; width: 100%; height: 100%; background: #141c14; will-change: transform; }
-  .ov { position: fixed; inset: 0; background: rgba(9,12,16,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
-  #scr-dev { background: #000 center/contain no-repeat; }
-  #scr-dev::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.52); z-index: -1; }
-  .hd { display: none !important; }
-  h1 { font-size: clamp(18px,3.2vw,30px); color: #f59e0b; text-transform: uppercase; margin-bottom: 6px; text-align: center; text-shadow: 0 2px 8px #000; }
-  p.sub { color: #cbd5e1; margin-bottom: 12px; font-size: 12px; text-align: center; }
-  .d-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; max-width: 600px; width: 100%; }
-  .card { background: rgba(22,31,44,0.88); border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; }
-  .card:hover, .card:active { background: rgba(30,42,59,0.96); }
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;touch-action:none}
+  body{background:#090c10;color:#e2e8f0;font-family:system-ui,sans-serif;overflow:hidden;width:100vw;height:100vh}
+  canvas{display:block;width:100%;height:100%;background:#141c14}
+  .ov{position:fixed;inset:0;background:rgba(9,12,16,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:10px}
+  .hd{display:none!important}
+  h1{font-size:clamp(18px,3vw,28px);color:#f59e0b;text-transform:uppercase;margin-bottom:8px;text-align:center}
+  .d-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:540px;width:100%}
+  .card,.h-card{background:#161f2c;border:2px solid #334155;border-radius:10px;padding:12px;text-align:center;cursor:pointer}
+  .card{border-color:#f59e0b}
+  .h-card{padding:6px;display:flex;flex-direction:column;align-items:center}
+  .h-card:hover,.card:hover{border-color:#f59e0b;background:#1e293b}
+  .bot-cfg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#161f2c;border:1px solid #334155;border-radius:8px;padding:6px 12px;margin-bottom:8px}
+  .diff-btn,.btn{background:#263244;color:#fff;border:1px solid #475569;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+  .diff-btn.act{background:#f59e0b;color:#000;border-color:#f59e0b}
+  .diff-btn.d42.act{background:#22c55e;color:#000;border-color:#4ade80}
+  .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;max-width:1000px;width:100%;max-height:70vh;overflow-y:auto;touch-action:pan-y}
+  .h-card img{width:46px;height:46px;border-radius:8px;margin-bottom:3px;background:#0b1017}
+  .h-name{font-weight:700;font-size:11px}
+  .h-role{font-size:9px;color:#f59e0b}
 
-  .bot-cfg { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; background: #161f2c; border: 1px solid #334155; border-radius: 10px; padding: 8px 14px; margin-bottom: 10px; max-width: 1050px; width: 100%; }
-  .diff-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .diff-btn.act { background: #f59e0b; color: #000; border-color: #f59e0b; }
-  .diff-btn.d42.act { background: #22c55e; color: #000; border-color: #4ade80; box-shadow: 0 0 12px #22c55e; }
-  .cnt-box { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .top{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:rgba(13,19,28,.9);padding:4px 10px;border-radius:14px;border:1px solid #334155;pointer-events:auto}
+  body.m-mob #mm{position:absolute;top:6px;left:6px;width:82px;height:82px;border:2px solid #475569;border-radius:6px;pointer-events:auto}
+  body.m-mob .bot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(15,21,31,.9);border:2px solid #334155;border-radius:10px;padding:5px;pointer-events:auto}
+  body.m-mob .pc-sk,body.m-mob .h-port,body.m-mob .h-st{display:none}
+  body.m-mob .bars{width:120px}
+  body.m-mob .inv{grid-template-columns:repeat(6,24px);gap:2px}
+  body.m-mob .slot{width:24px;height:24px;font-size:12px}
+  body.m-mob .slot span{display:none}
 
-  .heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 7px; max-width: 1050px; width: 100%; max-height: 68vh; overflow-y: auto; padding: 4px; touch-action: pan-y; contain: content; }
-  .h-card { background: #161f2c; border: 2px solid #2d3a4d; border-radius: 10px; padding: 7px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .h-card:hover, .h-card:active { border-color: #f59e0b; background: #1f2b3d; }
-  .h-card img { width: 50px; height: 50px; border-radius: 8px; border: 1px solid #475569; margin-bottom: 4px; background: #0b1017; }
-  .h-name { font-weight: 700; font-size: 11px; color: #fff; }
-  .h-role { font-size: 10px; color: #f59e0b; }
+  #joy{position:absolute;bottom:12px;left:12px;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:auto}
+  #knob{position:absolute;top:32px;left:32px;width:38px;height:38px;border-radius:50%;background:rgba(245,158,11,.85);pointer-events:none}
+  .sk-mob{position:absolute;bottom:12px;right:12px;display:grid;grid-template-columns:repeat(3,46px);gap:5px;pointer-events:auto}
+  .s-btn{width:46px;height:46px;border-radius:50%;background:#161f2c;border:2px solid #64748b;color:#fff;font-weight:700;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .s-btn.atk{background:#b91c1c;border-color:#f87171;grid-column:3}
 
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; contain: layout style; }
-  .top { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: rgba(13,19,28,.92); padding: 5px 12px; border-radius: 16px; border: 1px solid #334155; pointer-events: auto; }
-  .btn { background: #263244; color: #fff; border: 1px solid #475569; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .btn:hover, .btn:active { background: #f59e0b; color: #000; }
+  body.m-pc #joy,body.m-pc .sk-mob{display:none!important}
+  body.m-pc #mm{position:absolute;bottom:8px;left:8px;width:155px;height:155px;background:#0b1017;border:2px solid #334155;border-radius:6px;pointer-events:auto;cursor:crosshair}
+  body.m-pc .bot{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:#111827;border:2px solid #475569;border-radius:8px;padding:7px 10px;pointer-events:auto}
+  .h-port{width:68px;height:76px;border-radius:6px;border:2px solid #f59e0b;position:relative;overflow:hidden}
+  .h-port img{width:100%;height:100%;object-fit:cover}
+  .lvl{position:absolute;bottom:0;right:0;background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:1px 4px}
+  .h-st{font-size:10px;color:#94a3b8;line-height:1.4;min-width:82px;display:flex;flex-direction:column;justify-content:center}
+  .h-st span{color:#fff;font-weight:700}
+  .pc-sk{display:flex;gap:4px;margin-bottom:4px}
+  .sk-box{width:48px;height:48px;background:#131b26;border:2px solid #475569;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:9px;font-weight:700;text-align:center}
+  .sk-k{position:absolute;top:1px;left:3px;font-size:9px;color:#fbbf24}
+  .cd{position:absolute;inset:0;background:rgba(0,0,0,.82);color:#fbbf24;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:inherit}
+  .bars{width:210px}
+  .bw{width:100%;height:14px;background:#090d14;border-radius:4px;overflow:hidden;margin-bottom:4px;position:relative}
+  .bf{height:100%}
+  .bt{position:absolute;inset:0;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000}
+  .inv{display:grid;grid-template-columns:repeat(3,38px);gap:4px;align-content:center}
+  .slot{width:38px;height:34px;background:#0b1017;border:1px solid #334155;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;position:relative}
+  .slot.act{border-color:#f59e0b}
 
-  body.m-mob #mm { position: absolute; top: 8px; left: 8px; width: 88px; height: 88px; background: rgba(15,23,42,.88); border: 2px solid #475569; border-radius: 6px; pointer-events: auto; }
-  body.m-mob .bot { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: #0f151f; border: 2px solid #334155; border-radius: 12px; padding: 6px; pointer-events: auto; }
-  body.m-mob .pc-sk, body.m-mob .h-port, body.m-mob .h-st { display: none; }
-  body.m-mob .bars { width: 125px; }
+  #shop,#cheat{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#111822;border:2px solid #f59e0b;border-radius:10px;padding:10px;z-index:160;width:92%;max-width:580px;pointer-events:auto}
+  #cheat{top:46px;right:10px;left:auto;transform:none;width:240px;border-color:#22c55e;z-index:220}
+  .s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;max-height:48vh;overflow-y:auto;margin:6px 0;touch-action:pan-y}
+  .i-card{background:#182230;border:1px solid #2d3b4e;padding:5px;border-radius:6px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:5px}
+  .c-btn{width:100%;background:#16222f;color:#e2e8f0;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:4px;display:flex;justify-content:space-between}
+  .c-btn.on{background:#14532d;border-color:#4ade80}
 
-  #joy { position: absolute; bottom: 14px; left: 14px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); pointer-events: auto; }
-  #knob { position: absolute; top: 34px; left: 34px; width: 38px; height: 38px; border-radius: 50%; background: rgba(245,158,11,.85); pointer-events: none; will-change: transform; }
-  .sk-mob { position: absolute; bottom: 14px; right: 14px; display: grid; grid-template-columns: repeat(3,48px); gap: 6px; pointer-events: auto; }
-  .s-btn { width: 48px; height: 48px; border-radius: 50%; background: #161f2c; border: 2px solid #64748b; color: #fff; font-weight: 700; font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; }
-  .s-btn.atk { background: #b91c1c; border-color: #f87171; grid-column: 3; }
-
-  body.m-pc #joy, body.m-pc .sk-mob { display: none !important; }
-  body.m-pc #mm { position: absolute; bottom: 10px; left: 10px; width: 160px; height: 160px; background: #0b1017; border: 3px solid #334155; border-radius: 6px; pointer-events: auto; cursor: crosshair; }
-  body.m-pc .bot { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; gap: 10px; background: linear-gradient(180deg,#1b2432,#0d1219); border: 2px solid #475569; border-radius: 8px; padding: 8px 12px; pointer-events: auto; }
-  .h-port { width: 72px; height: 80px; border-radius: 6px; background: #090d14; border: 2px solid #f59e0b; position: relative; overflow: hidden; }
-  .h-port img { width: 100%; height: 100%; object-fit: cover; }
-  .lvl { position: absolute; bottom: 0; right: 0; background: #f59e0b; color: #000; font-size: 10px; font-weight: 900; padding: 1px 5px; }
-  .h-st { font-size: 10px; color: #94a3b8; line-height: 1.4; min-width: 86px; display: flex; flex-direction: column; justify-content: center; }
-  .h-st span { color: #fff; font-weight: 700; }
-  .pc-sk { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; }
-  .sk-box { width: 50px; height: 50px; background: #131b26; border: 2px solid #475569; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; font-size: 10px; font-weight: 700; text-align: center; }
-  .sk-box:hover { border-color: #f59e0b; }
-  .sk-k { position: absolute; top: 2px; left: 4px; font-size: 9px; color: #fbbf24; }
-  .cd { position: absolute; inset: 0; background: rgba(0,0,0,.8); color: #fbbf24; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
-  .bars { width: 225px; }
-  .bw { width: 100%; height: 15px; background: #090d14; border-radius: 4px; overflow: hidden; margin-bottom: 4px; position: relative; }
-  .bf { height: 100%; will-change: width; }
-  .bt { position: absolute; inset: 0; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 2px #000; }
-  .inv { display: grid; grid-template-columns: repeat(3,40px); gap: 4px; align-content: center; }
-  .slot { width: 40px; height: 35px; background: #0b1017; border: 1px solid #334155; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; position: relative; }
-  .slot.act { border-color: #f59e0b; }
-
-  #shop, #cheat { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #111822; border: 2px solid #f59e0b; border-radius: 12px; padding: 12px; z-index: 160; width: 92%; max-width: 620px; pointer-events: auto; }
-  #cheat { top: 52px; right: 12px; left: auto; transform: none; width: 260px; border-color: #22c55e; z-index: 220; }
-  .s-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 5px; max-height: 48vh; overflow-y: auto; margin: 8px 0; touch-action: pan-y; }
-  .i-card { background: #182230; border: 1px solid #2d3b4e; padding: 6px; border-radius: 6px; cursor: pointer; font-size: 11px; display: flex; align-items: center; gap: 6px; }
-  .i-card:hover, .i-card:active { border-color: #f59e0b; }
-  .c-btn { width: 100%; background: #16222f; color: #e2e8f0; border: 1px solid #334155; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-bottom: 4px; display: flex; justify-content: space-between; }
-  .c-btn.on { background: #14532d; border-color: #4ade80; }
-
-  #meme { position: fixed; top: 48px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg,#ea580c,#9a3412); border: 2px solid #facc15; border-radius: 12px; padding: 6px 14px; z-index: 90; pointer-events: none; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }
-  #screamer { position: fixed; inset: 0; z-index: 999; background: #2b0000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  #screamer img { width: min(75vw,320px); height: min(75vw,320px); border-radius: 16px; filter: contrast(180%); }
-  #win42 { position: fixed; inset: 0; z-index: 998; background: radial-gradient(circle, #14532d 0%, #022c22 65%, #000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: pulse42 0.35s infinite alternate; }
-  .big42 { font-size: clamp(140px, 42vw, 340px); font-weight: 900; color: #4ade80; text-shadow: 0 0 40px #22c55e, 6px 6px 0 #052e16; line-height: 0.9; }
-  @keyframes pulse42 { from { transform: scale(0.97); } to { transform: scale(1.03); } }
+  #meme{position:fixed;top:44px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#ea580c,#9a3412);border:2px solid #facc15;border-radius:10px;padding:5px 12px;z-index:90;pointer-events:none;display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px}
+  #rr-banner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:95}
+  .rr-txt{font-size:clamp(80px,22vw,180px);font-weight:900;color:#22c55e;text-shadow:0 0 30px #22c55e,4px 4px 0 #000}
+  #screamer{position:fixed;inset:0;z-index:999;background:#2b0000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #screamer img{width:min(70vw,280px);border-radius:14px}
+  #win42{position:fixed;inset:0;z-index:998;background:radial-gradient(circle,#14532d,#000);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .big42{font-size:clamp(140px,42vw,320px);font-weight:900;color:#4ade80;text-shadow:0 0 40px #22c55e}
 </style>
 </head>
 <body class="m-pc">
 
 <div id="scr-dev" class="ov">
   <h1>⚙️ Выберите устройство</h1>
-  <p class="sub">Карта 1:1 (4000×4000), 31 персонаж со спрайтами и 120+ FPS</p>
   <div class="d-grid">
+    <div class="card" onclick="setDev('mob')"><div style="font-size:34px">📱</div><b>Телефон / Планшет</b></div>
+    <div class="card" onclick="setDev('pc')"><div style="font-size:34px">🖥️</div><b>ПК (Как в Dota 2)</b></div>
+  </div>
+</div>
+
+<div id="scr-hero" class="ov hd">
+  <h1>⚔️ Выберите персонажа</h1>
+  <div class="bot-cfg">
+    <div>Сложность:
+      <button class="diff-btn" onclick="setDiff('easy',this)">Лёгкая</button>
+      <button class="diff-btn act" onclick="setDiff('norm',this)">Нормальная</button>
+      <button class="diff-btn" onclick="setDiff('hard',this)">Сложная</button>
+      <button class="diff-btn d42" onclick="setDiff('42',this)">42</button>
+    </div>
+    <div>Ботов: <button class="btn" onclick="chgBots(-1)">−</button> <b id="bot-cnt-v" style="color:#fbbf24">2</b> <button class="btn" onclick="chgBots(1)">+</button></div>
+  </div>
+  <div class="heroes" id="hero-list"></div>
+</div>
+
+<div id="rr-banner" class="hd"><div class="rr-txt">RR</div></div>
+<div id="screamer" class="hd"><img id="scr-img"><h1 id="scr-txt" style="color:#ff1e1e;margin-top:10px">ВЛАД РАГОВСКИЙ: ТЫ СЛИЛ КАТКУ!</h1></div>
+<div id="win42" class="hd"><div class="big42">42</div><button class="btn" style="padding:10px 20px;font-size:15px" onclick="location.reload()">Сыграть снова</button></div>
+<div id="scr-end" class="ov hd"><h1 id="end-t">ПОБЕДА!</h1><button class="btn" style="padding:10px 20px;font-size:15px" onclick="location.reload()">Сыграть снова</button></div>
+<div id="meme" class="hd"><span id="meme-ico">🎸</span><span id="meme-q"></span></div>
+
+<div id="cheat" class="hd">
+  <div style="display:flex;justify-content:space-between;margin-bottom:5px"><b style="color:#4ade80;font-size:12px">🛠️ ЧИТЫ</b><button class="btn" onclick="tog('cheat')">✖</button></div>
+  <button class="c-btn" onclick="gold+=10000"><span>💰 +10 000 голды</span><span>+GOLD</span></button>
+  <button class="c-btn" onclick="lvl+=5;recalc();P.hp=P.mHp;P.mp=P.mMp"><span>⭐ +5 уровней</span><span>+LVL</span></button>
+  <button class="c-btn" onclick="ch.god=!ch.god;this.classList.toggle('on')"><span>🛡️ Режим Бога</span><span>GOD</span></button>
 Используйте код с осторожностью.
-📱Телефон / ПланшетСенсорный джойстик и кнопки
-🖥️ПК (Как в Dota 2)ПКМ — ход/атака, QWER, 1–6, Space+F10
-
-⚔️ Выберите персонажа
-
-
-Сложность:
-Лёгкая
-Нормальная
-Сложная
-42
-
-
-Ботов в команде:
-−
-2
-+
-
-
-
-ВЛАД РАГОВСКИЙ: ТЫ СЛИЛ КАТКУ!
-42
-Сыграть снова
-ПОБЕДА!
-Сыграть снова
-🎸🔥«ЭТО ЧИСТЫЙ РОК, БРАТВА!»
-🛠️ ЧИТ-МЕНЮ✖
-💰 +10 000 голды+GOLD
-⭐ +5 уровней+LVL
-🛡️ Режим БогаGOD
-⚡ Без КД (WTF)WTF
-🗡️ Ваншот (+9999)1HIT
+⚡ Без КДWTF
+🗡️ Ваншот1HIT
 👟 Макс. скоростьSPD
 💥 Снести Трон врагаWIN
-💀 Слить катку (Скример)LOSE
+💀 Слить каткуLOSE
 💰 600
 120 FPS
-🛒 Лавка (B)
-🌀 ТП (T)
+🛒 Лавка
+🌀 ТП
+⚙️
 ⛶
+
+
 1
-
-⚔️ Урон: 60
-👟 Скор: 4.0
-🩸 Вампир: 0%
-🛡️ Броня: 2
-
+⚔️ 60👟 4.0🩸 0%🛡️ 2
 
 
 QQ
@@ -152,53 +142,49 @@ RR
 
 
 
+
+
+
 Q1
 W2
 E3
 R4
 ⚔️Атака
 
-🛒 ЛАВКА DOTA 2 (💰 600)
-Продать слот ✖
+🛒 ЛАВКА (💰 600)
+Продать ✖
 
 
-const C = document.getElementById('game'), X = C.getContext('2d', { alpha: false, desynchronized: true });
-const MC = document.getElementById('mm'), MX = MC.getContext('2d', { desynchronized: true });
-const MAP = 4000;
-let W = 0, H = 0, HW = 0, HH = 0, DPR = 1;
-function resize() {
-DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-W = innerWidth; H = innerHeight; HW = W * 0.5; HH = H * 0.5;
-C.width = Math.floor(W * DPR); C.height = Math.floor(H * DPR);
-X.setTransform(DPR, 0, 0, DPR, 0, 0);
-X.imageSmoothingEnabled = false;
+const C=document.getElementById('game'),X=C.getContext('2d',{alpha:false,desynchronized:true});
+const MC=document.getElementById('mm'),MX=MC.getContext('2d',{desynchronized:true});
+const MAP=4000,$=id=>document.getElementById(id);
+let W=0,H=0,HW=0,HH=0,DPR=1;
+function resize(){
+DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;HW=W*.5;HH=H*.5;
+C.width=(WDPR)|0;C.height=(HDPR)|0;X.setTransform(DPR,0,0,DPR,0,0);X.imageSmoothingEnabled=false;
 }
-resize();
-onresize = resize;
-(function setBorovBg() {
-const bSvg = <svg xmlns="http://w3.org" viewBox="0 0 400 400"><defs><radialGradient id="bg" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#2c1d05"/><stop offset="75%" stop-color="#0a0702"/><stop offset="100%" stop-color="#000"/></radialGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient><path id="arcTxt" d="M 65 130 Q 200 45 335 130"/></defs><rect width="400" height="400" fill="url(#bg)"/><text fill="url(#gold)" font-size="33" font-weight="900" font-family="Georgia,serif" letter-spacing="2"><textPath href="#arcTxt" startOffset="50%" text-anchor="middle">Жорик боров</textPath></text><path d="M20 265 Q80 230 130 250 L115 285 Q70 270 15 300 Z" fill="url(#gold)" stroke="#713f12" stroke-width="2"/><path d="M380 265 Q320 230 270 250 L285 285 Q330 270 385 300 Z" fill="url(#gold)" stroke="#713f12" stroke-width="2"/><circle cx="200" cy="205" r="78" fill="#18120c" stroke="url(#gold)" stroke-width="18"/><circle cx="200" cy="205" r="86" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 6"/><circle cx="200" cy="205" r="68" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 6"/><ellipse cx="200" cy="222" rx="44" ry="48" fill="#eab692"/><ellipse cx="200" cy="246" rx="46" ry="24" fill="#d99b72"/><path d="M158 192 Q200 162 242 192 Q232 162 200 162 Q168 162 158 192Z" fill="#ef4444"/><path d="M180 185 Q200 165 220 185 Q210 163 200 163 Q190 163 180 185Z" fill="#3b82f6"/><path d="M156 193 Q200 182 244 193" stroke="#facc15" stroke-width="4" fill="none"/><circle cx="184" cy="205" r="3.5" fill="#1e293b"/><circle cx="216" cy="205" r="3.5" fill="#1e293b"/><ellipse cx="200" cy="218" rx="6" ry="4" fill="#c98860"/><path d="M186 234 Q200 227 214 234" stroke="#7c2d12" stroke-width="3" fill="none"/><path d="M125 270 Q200 325 275 270" stroke="url(#gold)" stroke-width="8" fill="none" stroke-dasharray="8 4"/><circle cx="200" cy="292" r="22" fill="url(#gold)" stroke="#713f12" stroke-width="2"/><text x="200" y="300" font-size="22" text-anchor="middle">🦁</text></svg>;
-document.getElementById('scr-dev').style.backgroundImage = url("data:image/svg+xml;utf8,${encodeURIComponent(bSvg)}");
-})();
-const RAW_HEROES = [
-['pirate','Серёга Пират','Рокер / Мемы','#f97316','#1e293b','🎸',['Рифф','Байк','Кайф','Концерт']],
-['pyaterka','Пятёрка (5opka)','Стример / Хайп','#22c55e','#0f172a','🎤',['Стрим','Донат','Рейд','Банхаммер']],
-['ragovsky','Влад Раговский','Босс / Скример','#dc2626','#1c1917','👹',['Взгляд','Крик','Прессинг','Скример']],
+resize();onresize=resize;
+const RAW_HEROES=[
+['viper','Viper','Ловкач / Яд','#16a34a','#052e16','🐍',['Poison','Nethertoxin','Skin','Viper Strike']],
+['pirate','Серёга Пират','Рокер','#f97316','#1e293b','🎸',['Рифф','Байк','Кайф','Концерт']],
+['pyaterka','Пятёрка (5opka)','Стример','#22c55e','#0f172a','🎤',['Стрим','Донат','Рейд','Банхаммер']],
+['ragovsky','Влад Раговский','Скример','#dc2626','#1c1917','👹',['Взгляд','Крик','Прессинг','Скример']],
 ['am','Anti-Mage','Керри','#a855f7','#1e1b4b','🗡️',['Блинк','Мана','Щит','Mana Void']],
 ['pudge','Pudge','Танк','#84cc16','#1a2e05','🪝',['Крюк','Гниение','Плоть','Ульт']],
 ['invoker','Invoker','Маг','#eab308','#422006','🔮',['Санстрайк','Метеор','Торнадо','Бласт']],
 ['sf','Shadow Fiend','Мидер','#ef4444','#090d14','🔥',['Койл 1','Койл 2','Души','Реквием']],
 ['jugg','Juggernaut','Керри','#f59e0b','#451a03','⚔️',['Крутилка','Вард','Крит','Омнислэш']],
 ['pa','Phantom Assassin','Убийца','#06b6d4','#083344','🗡️',['Даггер','Блинк','Блюр','Крит 450%']],
-['axe','Axe','Инициатор','#b91c1c','#450a0a','🪓',['Агр','Горелка','Крутилка','Топор']],
-['lina','Lina','Прокастер','#fb923c','#431407','🔥',['Драгон','Стан','Душа','Лагуна']],
+['axe','Axe','Танк','#b91c1c','#450a0a','🪓',['Агр','Горелка','Крутилка','Топор']],
+['lina','Lina','Маг','#fb923c','#431407','🔥',['Драгон','Стан','Душа','Лагуна']],
 ['lion','Lion','Саппорт','#8b5cf6','#2e1065','⚡',['Стан','Хекс','Мана','Палец']],
 ['sniper','Sniper','Стрелок','#38bdf8','#0c4a6e','🎯',['Шрапнель','Хедшот','Прицел','Ульт']],
 ['zeus','Zeus','Маг','#60a5fa','#1e3a8a','⚡',['Молния','Болт','Прыжок','Ульт Гром']],
-['wk','Wraith King','Танк','#10b981','#064e3b','👑',['Стан','Вампир','Крит','Перерождение']],
+['wk','Wraith King','Танк','#10b981','#064e3b','👑',['Стан','Вампир','Крит','Реинкарн']],
 ['cm','Crystal Maiden','Саппорт','#7dd3fc','#082f49','❄️',['Нова','Колба','Аура','Ульт Лед']],
 ['rubick','Rubick','Маг','#4ade80','#052e16','🪄',['Телекинез','Болт','Аура','Кража']],
 ['tinker','Tinker','Нюкер','#facc15','#422006','🚀',['Лазер','Ракеты','Матрица','Реарм']],
-['void','Faceless Void','Керри','#c084fc','#3b0764','⏳',['Прыжок','Дилей','Баш','Хроносфера']],
+['void','Faceless Void','Керри','#c084fc','#3b0764','⏳',['Прыжок','Дилей','Баш','Хроно']],
 ['slark','Slark','Керри','#2dd4bf','#134e4a','🐟',['Пакт','Прыжок','Ловкость','Туча']],
 ['storm','Storm Spirit','Мидер','#3b82f6','#172554','🌪️',['Копия','Вортекс','Заряд','Полёт']],
 ['ember','Ember Spirit','Мидер','#f97316','#431407','🔥',['Цепи','Фисты','Щит','Ремнант']],
@@ -210,63 +196,90 @@ const RAW_HEROES = [
 ['lc','Legion Commander','Дуэлянт','#eab308','#422006','🚩',['Стрелы','Лечение','Контр','Дуэль']],
 ['bb','Bristleback','Танк','#a3e635','#1a2e05','🦔',['Сопли','Иглы','Спина','Варпас']],
 ['tide','Tidehunter','Танк','#14b8a6','#115e59','🐙',['Гаш','Кракена','Смэш','Рэвейдж']],
-['es','Earthshaker','Инициатор','#ca8a04','#422006','🪨',['Фисура','Тотем','Афтершок','Эхослэм']]
+['es','Earthshaker','Танк','#ca8a04','#422006','🪨',['Фисура','Тотем','Афтершок','Эхослэм']]
 ];
-const HEROES = {}, SPRITES = {}, TOWERS_TEX = {};
-RAW_HEROES.forEach(([id, name, role, c1, c2, ico, skills], idx) => {
-const svg = <svg xmlns="http://w3.org" viewBox="0 0 100 100"><defs><radialGradient id="g${idx}"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient></defs><rect width="100" height="100" rx="18" fill="url(#g${idx})"/><circle cx="50" cy="44" r="24" fill="#f1c27d"/><path d="M26 42 C26 16,74 16,74 42 C66 28,34 28,26 42Z" fill="${c2}"/><circle cx="42" cy="42" r="3.5" fill="#000"/><circle cx="58" cy="42" r="3.5" fill="#000"/><path d="M41 55 Q50 ${id==='ragovsky'?48:62} 59 55" stroke="#000" stroke-width="3" fill="none"/><text x="50" y="92" font-size="24" text-anchor="middle">${ico}</text></svg>;
-const url = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-const img = new Image();
-img.onload = () => {
-const oc = document.createElement('canvas');
-oc.width = 64; oc.height = 64;
-oc.getContext('2d').drawImage(img, 0, 0, 64, 64);
-SPRITES[id] = oc;
-};
-img.src = url;
-SPRITES[id] = img;
-HEROES[id] = { id, name, role, c1, url, hp: 750 + (idx%5)*70, mp: 320 + (idx%4)*60, dmg: 60 + (idx%6)*4, spd: 3.8 + (idx%4)*0.2, arm: 2 + (idx%3), skills };
+const HEROES={},SPRITES={},TOWERS_TEX={};
+RAW_HEROES.forEach(([id,name,role,c1,c2,ico,skills],i)=>{
+const svg=<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="${c2}"/><circle cx="50" cy="46" r="34" fill="${c1}"/><circle cx="50" cy="42" r="22" fill="${id==='viper'?'#15803d':'#f1c27d'}"/><circle cx="42" cy="40" r="3.5" fill="${id==='viper'?'#facc15':'#000'}"/><circle cx="58" cy="40" r="3.5" fill="${id==='viper'?'#facc15':'#000'}"/><path d="M40 53 Q50 ${id==='ragovsky'?46:60} 60 53" stroke="#000" stroke-width="3" fill="none"/><text x="50" y="92" font-size="24" text-anchor="middle">${ico}</text></svg>;
+const url='data:image/svg+xml;utf8,'+encodeURIComponent(svg),img=new Image();
+img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);SPRITES[id]=c;};
+img.src=url;SPRITES[id]=img;
+HEROES[id]={id,name,role,c1,url,hp:750+(i%5)*70,mp:320+(i%4)*60,dmg:60+(i%6)4,spd:3.8+(i%4).2,arm:2+(i%3),skills};
 });
-// Детализированные спрайты башен и Тронов (Древних) вместо кружков
-['rad','dire'].forEach(team => {
-[0, 1].forEach(isThrone => {
-const oc = document.createElement('canvas');
-oc.width = 96; oc.height = 96;
-const g = oc.getContext('2d');
-const main = team === 'rad' ? '#22c55e' : '#ef4444';
-const dark = team === 'rad' ? '#14532d' : '#7f1d1d';
-const stone = team === 'rad' ? '#cbd5e1' : '#334155';
-if (isThrone) {
-g.fillStyle = dark; g.fillRect(14, 24, 68, 56);
-g.fillStyle = stone; g.fillRect(20, 16, 56, 56);
-g.fillStyle = main;
-g.beginPath(); g.moveTo(48, 8); g.lineTo(74, 48); g.lineTo(48, 84); g.lineTo(22, 48); g.closePath(); g.fill();
-g.fillStyle = '#fef08a'; g.beginPath(); g.arc(48, 46, 12, 0, 6.283); g.fill();
-} else {
-g.fillStyle = dark; g.fillRect(22, 26, 52, 54);
-g.fillStyle = stone; g.fillRect(28, 18, 40, 54);
-g.fillStyle = dark;
-g.fillRect(26, 12, 10, 10); g.fillRect(43, 12, 10, 10); g.fillRect(60, 12, 10, 10);
-g.fillStyle = main; g.beginPath(); g.arc(48, 44, 11, 0, 6.283); g.fill();
+['rad','dire'].forEach(t=>[0,1].forEach(th=>{
+const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+const m=t==='rad'?'#22c55e':'#ef4444',d=t==='rad'?'#14532d':'#7f1d1d',s=t==='rad'?'#cbd5e1':'#334155';
+g.fillStyle=d;g.fillRect(th?14:22,24,th?68:52,56);g.fillStyle=s;g.fillRect(th?20:28,16,th?56:40,56);
+g.fillStyle=m;g.beginPath();g.arc(48,45,th?22:13,0,6.283);g.fill();
+if(th){g.fillStyle='#fef08a';g.beginPath();g.arc(48,45,10,0,6.283);g.fill();}
+TOWERS_TEX[t+th]=c;
+}));
+const ITEMS=[
+['tango','Tango','🌿',90,1,8,{},'+250 HP'],['clarity','Clarity','🧪',50,1,8,{},'+200 MP'],
+['boots','Boots','👢',500,0,0,{spd:1},'+1.0 скор'],['pt','Power Treads','🥾',1400,0,0,{spd:1.2,hp:220,dmg:20},'+220 HP +20 урон'],
+['travel','Travels','🪽',2500,1,15,{spd:2},'Актив: ТП'],['blink','Blink','🗡️',2250,1,10,{},'Актив: блинк'],
+['sb','Shadow Blade','🌑',3000,1,14,{dmg:35,spd:.6},'+180 урон с удара'],['bf','Battle Fury','⚔️',4100,0,0,{dmg:65,hpr:.5,mpr:.5},'Сплеш урон'],
+['mom','Madness','👹',1775,1,12,{dmg:15,ls:.2},'+20% вампир'],['daedalus','Daedalus','🏹',5150,0,0,{dmg:90,crit:.3},'30% крит 230%'],
+['satanic','Satanic','😈',5050,1,18,{hp:550,dmg:45,ls:.25},'175% вампир'],['rapier','Rapier','👑',5600,0,0,{dmg:320},'+320 урон!'],
+['aghs','Aghanim','💎',4200,0,0,{hp:350,mp:350,amp:.3},'+30% скиллы'],['dagon','Dagon 5','⚡',5500,1,10,{mp:300,dmg:20},'700 урон'],
+['octarine','Octarine','🔮',4800,0,0,{hp:550,mp:550,cdr:.25},'-25% КД'],['refresher','Refresher','🔄',5000,1,25,{hpr:.6,mpr:.8},'Сброс КД'],
+['bkb','BKB','🛡️',4050,1,18,{hp:250,dmg:25},'65% защита'],['heart','Tarrasque','❤️',5100,0,0,{hp:1200,hpr:1.8},'+1200 HP']
+];
+const DOM={gv:$('g-v'),lv:$('l-v'),sd:$('s-d'),ss:$('s-s'),sl:$('s-l'),sa:$('s-a'),hpb:$('hpb'),hpt:$('hpt'),mpb:$('mpb'),mpt:$('mpt'),fps:$('fps-v'),pcd:[0,1,2,3].map(i=>$('pcd'+i)),mcd:[0,1,2,3].map(i=>$('mcd'+i)),icd:[]};
+const uiCache={g:-1,l:-1,d:-1,s:'',ls:-1,a:-1,hp:'',mp:'',pcd:[-1,-1,-1,-1],icd:[-1,-1,-1,-1,-1,-1]};
+let dev='pc',run=false,gold=600,xp=0,lvl=1,botDiff='norm',botCount=2,song42=null,ac=null,rrT=null,memeT=null;
+let P=null,units=[],towers=[],fx=[],runes=[],marks=[],inv=[null,null,null,null,null,null],icd=[0,0,0,0,0,0],cd=[0,0,0,0];
+const MCD=[240,360,480,720];
+let cam={x:0,y:0},keys={},joy={a:false,dx:0,dy:0},mTgt=null,aTgt=null,ch={god:false,wtf:false,dmg:false,spd:false},fCnt=0,fLast=0,lastTs=0;
+const getAC=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac;};
+const setDiff=(d,b)=>{botDiff=d;document.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('act'));b.classList.add('act');};
+const chgBots=d=>{botCount=Math.max(0,Math.min(5,botCount+d));$('bot-cnt-v').innerText=botCount;};
+const setDev=m=>{dev=m;document.body.className='m-'+m;tog('scr-dev');tog('scr-hero');};
+const tog=id=>$(id).classList.toggle('hd');
+const togShop=()=>{tog('shop');$('sg').innerText=Math.floor(gold);};
+const clamp=v=>v<80?80:(v>MAP-80?MAP-80:v);
+RAW_HEROES.forEach(([id,name,role])=>{
+const d=document.createElement('div');d.className='h-card';
+d.innerHTML=<img src="${HEROES[id].url}"><div class="h-name">${name}</div><div class="h-role">${role}</div>;
+d.onclick=()=>start(id);$('hero-list').appendChild(d);
+});
+ITEMS.forEach(it=>{
+const d=document.createElement('div');d.className='i-card';
+d.innerHTML=<span style="font-size:18px">${it[2]}</span><div><b>${it[1]}</b><div style="color:#fbbf24">💰${it[3]}</div><div style="color:#94a3b8;font-size:9px">${it[7]}</div></div>;
+d.onclick=()=>buy(it);$('s-grid').appendChild(d);
+});
+function showRR(){
+const b=$('rr-banner');b.classList.remove('hd');clearTimeout(rrT);
+rrT=setTimeout(()=>b.classList.add('hd'),1300);
 }
-TOWERS_TEX[team + isThrone] = oc;
+function showBanner(ico,txt,bg,dur=2200){
+const m=$('meme');m.style.background=bg;$('meme-ico').innerText=ico;$('meme-q').innerText=txt;
+m.classList.remove('hd');clearTimeout(memeT);memeT=setTimeout(()=>m.classList.add('hd'),dur);
+}
+function beep(notes,dur=.28){
+const a=getAC();if(!a)return;
+notes.forEach((f,i)=>{
+const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';
+o.frequency.setValueAtTime(f,a.currentTime+i*.11);g.gain.setValueAtTime(.12,a.currentTime+i*.11);
+g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.11+dur);
+o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.11);o.stop(a.currentTime+i*.11+dur+.02);
 });
-});
-const ITEMS = [
-['tango','Tango','🌿',90,1,8,{},'Лечит +250 HP'],
-['clarity','Clarity','🧪',50,1,8,{},'Восст. +200 MP'],
-['boots','Boots of Speed','👢',500,0,0,{spd:1.0},'+1.0 скорость'],
-['pt','Power Treads','🥾',1400,0,0,{spd:1.2,hp:220,dmg:20},'+1.2 скор, +220 HP, +20 урон'],
-['travel','Boots of Travel','🪽',2500,1,15,{spd:2.0},'+2.0 скор | Актив: ТП на базу'],
-['blink','Blink Dagger','🗡️',2250,1,10,{},'Актив: блинк на 380 ед.'],
-['sb','Shadow Blade','🌑',3000,1,14,{dmg:35,spd:0.6},'+35 урон | Актив: +180 урон с удара'],
-['bf','Battle Fury','⚔️',4100,0,0,{dmg:65,hpr:0.5,mpr:0.5},'+65 урон + сплеш по области'],
-['mom','Mask of Madness','👹',1775,1,12,{dmg:15,ls:0.2},'+20% вампир | Актив: +50 урон/скор'],
-['daedalus','Daedalus','🏹',5150,0,0,{dmg:90,crit:0.3},'+90 урон + 30% крит 230%'],
-['satanic','Satanic','😈',5050,1,18,{hp:550,dmg:45,ls:0.25},'+550 HP | Актив: 175% вампиризм'],
-['rapier','Divine Rapier','👑',5600,0,0,{dmg:320},'+320 чистого урона!'],
-['aghs',"Aghanim's Scepter",'💎',4200,0,0,{hp:350,mp:350,amp:0.3},'+350 HP/MP и +30% урон скиллов'],
-['dagon','Dagon 5','⚡',5500,1,10,{mp:300,dmg:20},'Актив: молния 700 урона'],
-['octarine','Octarine Core','🔮',4800,0,0,{hp:550,mp:550,cdr:0.25},'+550 HP/MP и -25% КД скиллов'],
-['refresher','Refresher Orb','🔄',5000,1,25,{hpr:0.6,mpr:0.8},'Актив: сброс КД всех скиллов'],
-['bkb','Black King
+}
+function buy(it){
+const s=inv.indexOf(null);if(s===-1||gold<it[3])return;
+gold-=it[3];inv[s]=it;icd[s]=0;$('sg').innerText=Math.floor(gold);recalc();renderInv();addFx(P.x,P.y,'#fbbf24',45,it[1]);
+}
+function sellLast(){
+for(let i=5;i>=0;i--)if(inv[i]){gold+=Math.floor(inv[i][3]*.5);inv[i]=null;icd[i]=0;recalc();renderInv();$('sg').innerText=Math.floor(gold);return;}
+}
+function renderInv(){
+const g=$('inv');g.innerHTML='';
+for(let i=0;i<6;i++){
+const it=inv[i],d=document.createElement('div');d.className='slot'+(it&&it[4]?' act':'');
+d.innerHTML=<span style="position:absolute;top:1px;left:2px;font-size:8px;color:#94a3b8">${i+1}</span>${it?it[2]:''}<div id="icd${i}" class="cd hd"></div>;
+d.onclick=()=>useItem(i);g.appendChild(d);DOM.icd[i]=$('icd'+i);uiCache.icd[i]=-1;
+}
+}
+function recalc(){
+const h=HEROES[P.id],hr=P.hp/P.mHp,mr=P.mp/P.mMp;
+P.mHp=h.hp+(lvl-1)*95+P.b
