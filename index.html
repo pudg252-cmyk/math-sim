@@ -212,7 +212,7 @@ const RAW_HEROES = [
 ['tide','Tidehunter','Танк','#14b8a6','#115e59','🐙',['Гаш','Кракена','Смэш','Рэвейдж']],
 ['es','Earthshaker','Инициатор','#ca8a04','#422006','🪨',['Фисура','Тотем','Афтершок','Эхослэм']]
 ];
-const HEROES = {}, SPRITES = {};
+const HEROES = {}, SPRITES = {}, TOWERS_TEX = {};
 RAW_HEROES.forEach(([id, name, role, c1, c2, ico, skills], idx) => {
 const svg = <svg xmlns="http://w3.org" viewBox="0 0 100 100"><defs><radialGradient id="g${idx}"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient></defs><rect width="100" height="100" rx="18" fill="url(#g${idx})"/><circle cx="50" cy="44" r="24" fill="#f1c27d"/><path d="M26 42 C26 16,74 16,74 42 C66 28,34 28,26 42Z" fill="${c2}"/><circle cx="42" cy="42" r="3.5" fill="#000"/><circle cx="58" cy="42" r="3.5" fill="#000"/><path d="M41 55 Q50 ${id==='ragovsky'?48:62} 59 55" stroke="#000" stroke-width="3" fill="none"/><text x="50" y="92" font-size="24" text-anchor="middle">${ico}</text></svg>;
 const url = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -226,6 +226,31 @@ SPRITES[id] = oc;
 img.src = url;
 SPRITES[id] = img;
 HEROES[id] = { id, name, role, c1, url, hp: 750 + (idx%5)*70, mp: 320 + (idx%4)*60, dmg: 60 + (idx%6)*4, spd: 3.8 + (idx%4)*0.2, arm: 2 + (idx%3), skills };
+});
+// Детализированные спрайты башен и Тронов (Древних) вместо кружков
+['rad','dire'].forEach(team => {
+[0, 1].forEach(isThrone => {
+const oc = document.createElement('canvas');
+oc.width = 96; oc.height = 96;
+const g = oc.getContext('2d');
+const main = team === 'rad' ? '#22c55e' : '#ef4444';
+const dark = team === 'rad' ? '#14532d' : '#7f1d1d';
+const stone = team === 'rad' ? '#cbd5e1' : '#334155';
+if (isThrone) {
+g.fillStyle = dark; g.fillRect(14, 24, 68, 56);
+g.fillStyle = stone; g.fillRect(20, 16, 56, 56);
+g.fillStyle = main;
+g.beginPath(); g.moveTo(48, 8); g.lineTo(74, 48); g.lineTo(48, 84); g.lineTo(22, 48); g.closePath(); g.fill();
+g.fillStyle = '#fef08a'; g.beginPath(); g.arc(48, 46, 12, 0, 6.283); g.fill();
+} else {
+g.fillStyle = dark; g.fillRect(22, 26, 52, 54);
+g.fillStyle = stone; g.fillRect(28, 18, 40, 54);
+g.fillStyle = dark;
+g.fillRect(26, 12, 10, 10); g.fillRect(43, 12, 10, 10); g.fillRect(60, 12, 10, 10);
+g.fillStyle = main; g.beginPath(); g.arc(48, 44, 11, 0, 6.283); g.fill();
+}
+TOWERS_TEX[team + isThrone] = oc;
+});
 });
 const ITEMS = [
 ['tango','Tango','🌿',90,1,8,{},'Лечит +250 HP'],
@@ -244,22 +269,4 @@ const ITEMS = [
 ['dagon','Dagon 5','⚡',5500,1,10,{mp:300,dmg:20},'Актив: молния 700 урона'],
 ['octarine','Octarine Core','🔮',4800,0,0,{hp:550,mp:550,cdr:0.25},'+550 HP/MP и -25% КД скиллов'],
 ['refresher','Refresher Orb','🔄',5000,1,25,{hpr:0.6,mpr:0.8},'Актив: сброс КД всех скиллов'],
-['bkb','Black King Bar','🛡️',4050,1,18,{hp:250,dmg:25},'Актив: защита 65% на 6 сек'],
-['heart','Heart of Tarrasque','❤️',5100,0,0,{hp:1200,hpr:1.8},'+1200 HP и мощный реген']
-];
-const DOM = {
-gv: document.getElementById('g-v'), lv: document.getElementById('l-v'),
-sd: document.getElementById('s-d'), ss: document.getElementById('s-s'),
-sl: document.getElementById('s-l'), sa: document.getElementById('s-a'),
-hpb: document.getElementById('hpb'), hpt: document.getElementById('hpt'),
-mpb: document.getElementById('mpb'), mpt: document.getElementById('mpt'),
-fps: document.getElementById('fps-v'),
-pcd: [0,1,2,3].map(i => document.getElementById('pcd'+i)),
-mcd: [0,1,2,3].map(i => document.getElementById('mcd'+i)),
-icd: []
-};
-const uiCache = { g:-1, l:-1, d:-1, s:'', ls:-1, a:-1, hp:'', mp:'', pcd:[-1,-1,-1,-1], icd:[-1,-1,-1,-1,-1,-1] };
-let dev = 'pc', run = false, gold = 600, xp = 0, lvl = 1;
-let botDiff = 'norm', botCount = 2, song42Timer = null, audioCtx = null;
-let P = null, units = [], towers = [], fx = [], runes = [], marks = [];
-let inv = [null,null,null,null,null,null
+['bkb','Black King
